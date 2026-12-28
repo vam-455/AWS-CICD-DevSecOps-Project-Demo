@@ -1,0 +1,55 @@
+version: 0.2
+
+env:
+  secrets-manager:
+    SONAR_TOKEN: "devsecops/sonarqube:SONAR_TOKEN"
+  variables:
+    SONAR_HOST_URL: "http://10.20.1.199:9000"
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.11
+
+    commands:
+      - echo "Installing Python dependencies"
+      - python --version
+      - pip install --upgrade pip
+      - pip install -r requirements-dev.txt
+
+      - echo "Installing SonarScanner"
+      - curl -fSL -o sonar-scanner.zip https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-8.5.0.16571-linux-x64.zip
+      - unzip -q sonar-scanner.zip
+
+  pre_build:
+    commands:
+      - echo "Checking build tools"
+      - python --version
+      - pytest --version
+      - '"$CODEBUILD_SRC_DIR/sonar-scanner-8.5.0.16571-linux-x64/bin/sonar-scanner" --version'
+
+  build:
+    commands:
+      - echo "Running unit tests"
+      - python -m pytest -v --cov=app --cov-report=term-missing --cov-report=xml:coverage.xml
+
+      - echo "Running SonarQube analysis"
+      - |
+        "$CODEBUILD_SRC_DIR/sonar-scanner-8.5.0.16571-linux-x64/bin/sonar-scanner" \
+          -Dsonar.host.url="$SONAR_HOST_URL" \
+          -Dsonar.qualitygate.wait=true \
+          -Dsonar.qualitygate.timeout=300
+
+      - echo "Quality Gate passed"
+
+  post_build:
+    commands:
+      - echo "Creating deployment ZIP"
+      - zip -r application.zip app scripts appspec.yml requirements.txt
+      - echo "Build completed successfully"
+
+artifacts:
+  files:
+    - application.zip
+    - coverage.xml
+  discard-paths: yes
