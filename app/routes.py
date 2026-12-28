@@ -7,7 +7,7 @@ main = Blueprint("main", __name__)
 def home():
     return jsonify({
         "application": "AWS DevSecOps Demo",
-        "message": "Lesson 10 - Automated CI/CD Pipeline Deployment by Chandu Vamshi",
+        "message": "Lesson 10 - Automated CI/CD Pipeline Deployment by Chandu Vamsh Voodem",
         "status": "Running"
     })
 
