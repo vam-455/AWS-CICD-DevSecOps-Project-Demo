@@ -1,3 +1,4 @@
+
 version: 0.2
 
 env:
@@ -10,46 +11,52 @@ phases:
   install:
     runtime-versions:
       python: 3.11
-
     commands:
       - echo "Installing Python dependencies"
       - python --version
+      - pip --version
       - pip install --upgrade pip
       - pip install -r requirements-dev.txt
 
-      - echo "Installing SonarScanner"
-      - curl -fSL -o sonar-scanner.zip https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-8.5.0.16571-linux-x64.zip
+      - echo "Downloading SonarScanner"
+      - curl -fL -o sonar-scanner.zip https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-8.5.0.16571-linux-x64.zip
       - unzip -q sonar-scanner.zip
 
   pre_build:
     commands:
-      - echo "Checking build tools"
-      - python --version
-      - pytest --version
-      - '"$CODEBUILD_SRC_DIR/sonar-scanner-8.5.0.16571-linux-x64/bin/sonar-scanner" --version'
+      - echo "Checking SonarQube connectivity"
+      - test -n "$SONAR_TOKEN"
+      - test -f sonar-project.properties
+      - curl -fsS "$SONAR_HOST_URL/api/system/status"
 
   build:
     commands:
-      - echo "Running unit tests"
+      - echo "Running Python tests"
       - python -m pytest -v --cov=app --cov-report=term-missing --cov-report=xml:coverage.xml
 
-      - echo "Running SonarQube analysis"
-      - |
-        "$CODEBUILD_SRC_DIR/sonar-scanner-8.5.0.16571-linux-x64/bin/sonar-scanner" \
-          -Dsonar.host.url="$SONAR_HOST_URL" \
-          -Dsonar.qualitygate.wait=true \
-          -Dsonar.qualitygate.timeout=300
+      - echo "Checking coverage report"
+      - test -f coverage.xml
 
-      - echo "Quality Gate passed"
+      - echo "Running SonarQube analysis"
+      - ./sonar-scanner-8.5.0.16571-linux-x64/bin/sonar-scanner -Dsonar.host.url="$SONAR_HOST_URL" -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300
 
   post_build:
     commands:
-      - echo "Creating deployment ZIP"
+      - echo "Creating application archive"
       - zip -r application.zip app scripts appspec.yml requirements.txt
-      - echo "Build completed successfully"
+      - echo "Checking deployment files"
+      - ls -lh application.zip coverage.xml appspec.yml
+      - test -d app
+      - test -d scripts
+      - test -f appspec.yml
 
 artifacts:
   files:
-    - application.zip
+    - appspec.yml
+    - requirements.txt
     - coverage.xml
-  discard-paths: yes
+    - application.zip
+    - app/**/*
+    - scripts/**/*
+  discard-paths: no
+
