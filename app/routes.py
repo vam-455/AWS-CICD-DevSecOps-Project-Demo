@@ -18,12 +18,3 @@ def health():
         "status": "UP",
         "application": "AWS DevSecOps Demo"
     }), 200
-@main.route("/about", methods=["GET"])
-def about():
-    app_info = {
-        "application": "AWS DevSecOps Demo",
-        "purpose": "Quality Gate failure testing",
-        "version": "1.0"
-    }
-
-    return jsonify(app_info), 200
