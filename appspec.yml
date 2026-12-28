@@ -1,0 +1,39 @@
+version: 0.0
+os: linux
+
+files:
+  - source: app/
+    destination: /opt/aws-devsecops/app/
+
+  - source: requirements.txt
+    destination: /opt/aws-devsecops/app/
+
+  - source: scripts/
+    destination: /opt/aws-devsecops/scripts/
+
+hooks:
+
+  ApplicationStop:
+    - location: scripts/application_stop.sh
+      timeout: 300
+      runas: root
+
+  BeforeInstall:
+    - location: scripts/before_install.sh
+      timeout: 300
+      runas: root
+
+  AfterInstall:
+    - location: scripts/after_install.sh
+      timeout: 600
+      runas: root
+
+  ApplicationStart:
+    - location: scripts/application_start.sh
+      timeout: 300
+      runas: root
+
+  ValidateService:
+    - location: scripts/validate_service.sh
+      timeout: 120
+      runas: root
