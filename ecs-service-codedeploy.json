@@ -1,0 +1,36 @@
+
+{
+  "cluster": "devsecops-ecs-cluster",
+  "serviceName": "devsecops-ecs-service",
+  "taskDefinition": "arn:aws:ecs:ap-south-1:559148370687:task-definition/devsecops-flask-task:1",
+  "desiredCount": 1,
+  "launchType": "FARGATE",
+  "platformVersion": "LATEST",
+  "schedulingStrategy": "REPLICA",
+  "deploymentController": {
+    "type": "CODE_DEPLOY"
+  },
+  "loadBalancers": [
+    {
+      "targetGroupArn": "arn:aws:elasticloadbalancing:ap-south-1:559148370687:targetgroup/devsecops-ecs-blue-tg/c20a9fb9b0ff7f9b",
+      "containerName": "flask-app",
+      "containerPort": 8000
+    }
+  ],
+  "networkConfiguration": {
+    "awsvpcConfiguration": {
+      "subnets": [
+        "subnet-0b7e65d57d92ff8ad",
+        "subnet-048d7db867513d541"
+      ],
+      "securityGroups": [
+        "sg-0a1f1ab39bfe7fdc0"
+      ],
+      "assignPublicIp": "ENABLED"
+    }
+  },
+  "healthCheckGracePeriodSeconds": 60,
+  "enableECSManagedTags": true,
+  "propagateTags": "SERVICE"
+}
+

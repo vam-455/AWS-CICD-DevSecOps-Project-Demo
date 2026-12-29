@@ -1,0 +1,10 @@
+version: 0.0
+
+Resources:
+  - TargetService:
+      Type: AWS::ECS::Service
+      Properties:
+        TaskDefinition: "arn:aws:ecs:ap-south-1:559148370687:task-definition/devsecops-flask-task:2"
+        LoadBalancerInfo:
+          ContainerName: "flask-app"
+          ContainerPort: 8000
