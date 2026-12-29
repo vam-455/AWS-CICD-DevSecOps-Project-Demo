@@ -1,0 +1,40 @@
+
+{
+  "family": "devsecops-flask-task",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": [
+    "FARGATE"
+  ],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "arn:aws:iam::559148370687:role/devsecops-ecs-task-execution-role",
+  "taskRoleArn": "arn:aws:iam::559148370687:role/devsecops-ecs-task-role",
+  "runtimePlatform": {
+    "operatingSystemFamily": "LINUX",
+    "cpuArchitecture": "X86_64"
+  },
+  "containerDefinitions": [
+    {
+      "name": "flask-app",
+      "image": "559148370687.dkr.ecr.ap-south-1.amazonaws.com/devsecops-flask-app:lesson11-v1",
+      "essential": true,
+      "portMappings": [
+        {
+          "name": "flask-port",
+          "containerPort": 8000,
+          "hostPort": 8000,
+          "protocol": "tcp"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/aws/ecs/devsecops-flask-app",
+          "awslogs-region": "ap-south-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}
+
